@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#11161f">
+<title>HomeScan 3D – view, walk & measure your LiDAR scan</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/",
+    "three-mesh-bvh": "./vendor/bvh/three-mesh-bvh.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<header id="topbar">
+  <div class="brand">🏠 HomeScan <span>3D</span></div>
+  <div class="spacer"></div>
+  <label class="btn primary" for="file">Open scan</label>
+  <input id="file" type="file" multiple accept=".glb,.gltf,.obj,.mtl,.ply,.usdz,.usd,.usda,.usdc,.bin,.jpg,.jpeg,.png" hidden>
+  <button class="btn" id="demoBtn">Demo house</button>
+  <div class="seg" id="modeSeg">
+    <button data-mode="orbit" class="on">Orbit</button>
+    <button data-mode="walk">Walk</button>
+  </div>
+  <button class="btn icon" id="panelToggle" aria-label="Toggle panel">☰</button>
+</header>
+
+<aside id="panel">
+  <section class="card" id="areaCard">
+    <h2>Floor area</h2>
+    <div class="big"><span id="areaM2">—</span> <small>m²</small></div>
+    <div class="big ft"><span id="areaFt2">—</span> <small>sq ft</small></div>
+    <div class="sub" id="areaNote">Open a scan or try the demo house.</div>
+    <label class="row" id="levelRow" hidden>Level
+      <select id="levelSel"></select>
+    </label>
+    <div class="kv" id="kv" hidden>
+      <div><span>Scanned only</span><b id="scannedVal">—</b></div>
+      <div><span>Gaps filled</span><b id="filledVal">—</b></div>
+    </div>
+    <label class="check"><input type="checkbox" id="hlChk" checked> Show counted floor in green</label>
+  </section>
+
+  <section class="card">
+    <h2>Measure a room</h2>
+    <p class="sub">Tap corners on the floor, in Orbit view. Great for one room at a time.</p>
+    <div class="btnrow">
+      <button class="btn" id="measureBtn">Start</button>
+      <button class="btn" id="undoBtn">Undo</button>
+      <button class="btn" id="clearBtn">Clear</button>
+    </div>
+    <div class="big small" id="measureOut" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>View</h2>
+    <label class="row">Cut away ceiling
+      <input type="range" id="cutRange" min="0" max="100" value="100">
+    </label>
+    <div class="sub">Slide left to slice off the roof and see inside like a dollhouse.</div>
+  </section>
+
+  <details class="card">
+    <summary>Scan looks wrong?</summary>
+    <label class="row">Model units
+      <select id="unitSel">
+        <option value="1">Metres</option>
+        <option value="0.3048">Feet</option>
+        <option value="0.0254">Inches</option>
+        <option value="0.01">Centimetres</option>
+        <option value="0.001">Millimetres</option>
+      </select>
+    </label>
+    <label class="row">Up direction
+      <select id="upSel">
+        <option value="auto">Auto-detect</option>
+        <option value="y">Y is up</option>
+        <option value="z">Z is up</option>
+        <option value="x">X is up</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="flipChk"> Upside down</label>
+    <div class="sub" id="orientNote"></div>
+  </details>
+
+  <details class="card">
+    <summary>Controls</summary>
+    <ul class="help">
+      <li><b>Orbit:</b> drag = rotate · right-drag / two fingers = pan · wheel / pinch = zoom · double-click a spot = walk from there</li>
+      <li><b>Walk:</b> W A S D move · mouse look · Space jump · Shift sprint · double-tap Space or F = fly (Space up, Shift down) · Esc = release mouse</li>
+      <li><b>Phone:</b> left stick moves, drag anywhere else to look</li>
+    </ul>
+  </details>
+</aside>
+
+<div id="minimap" hidden><canvas width="340" height="340"></canvas></div>
+<div id="crosshair" hidden></div>
+
+<div id="hint" hidden>
+  <div class="hintbox">
+    <h3>Walk mode</h3>
+    <p><b>Click</b> to capture the mouse, then <b>W A S D</b> to walk, <b>Space</b> to jump, <b>Shift</b> to sprint.<br>Double-tap <b>Space</b> to fly. <b>Esc</b> to release.</p>
+  </div>
+</div>
+
+<div id="touchUI" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="jumpBtn" class="round">⤒</button>
+  <button id="flyBtn" class="round small">✈</button>
+</div>
+
+<div id="loading" hidden><div class="spinner"></div><div id="loadMsg">Loading…</div></div>
+<div id="toast" hidden></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
